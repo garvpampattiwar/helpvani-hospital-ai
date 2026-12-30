@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helpvani — Hospital &amp; Clinic Patient Helpdesk</title>
+  <link rel="icon" type="image/svg+xml" href="/helpvani-avatar.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css?v=16" />
+</head>
+<body>
+  <div class="workspace" id="workspace">
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <!-- LEFT NAVIGATION RAIL -->
+    <aside class="rail" id="leftRail" aria-label="Primary navigation">
+      <div class="rail-header">
+        <div class="logo-mark logo-img-wrap" aria-hidden="true">
+          <img src="/helpvani-avatar.svg" alt="Helpvani" class="logo-avatar" />
+        </div>
+        <div class="logo-text">
+          <strong>Helpvani</strong>
+          <span>Hospital Helpdesk</span>
+        </div>
+      </div>
+
+      <div class="rail-cta">
+        <button type="button" class="btn btn-primary btn-block" id="newChatBtn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 5v14M5 12h14"/></svg>
+          New conversation
+        </button>
+      </div>
+
+      <div class="rail-scroll">
+        <div class="rail-group">
+          <div class="group-label">Workspace</div>
+          <button type="button" class="rail-item active" data-view="chat">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Live Chat</span>
+          </button>
+          <button type="button" class="rail-item" data-view="kb">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Knowledge Base</span>
+          </button>
+          <button type="button" class="rail-item role-staff" data-view="agent" style="display:none">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            <span>Agent Queue</span>
+          </button>
+          <button type="button" class="rail-item role-admin-only" data-view="admin" style="display:none">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>Admin Dashboard</span>
+          </button>
+        </div>
+
+        <div class="rail-group" id="historyGroup" style="display:none">
+          <div class="group-head">
+            <span class="group-label">My History</span>
+            <button type="button" class="mini-link" id="clearHistoryBtn" title="Delete all chat history">Clear</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+
+        <div class="rail-group">
+          <div class="group-label">Patient Helpdesk</div>
+          <button type="button" class="rail-item" data-prompt="How to book an appointment"><span>• Book Appointment</span></button>
+          <button type="button" class="rail-item" data-prompt="Which doctors are available?"><span>• Available Doctors</span></button>
+          <button type="button" class="rail-item" data-prompt="APT-1003"><span>• Track Lab APT-1003</span></button>
+          <button type="button" class="rail-item" data-prompt="Insurance and TPA partners"><span>• Insurance &amp; TPA</span></button>
+          <button type="button" class="rail-item" data-prompt="Fasting instructions before blood test"><span>• Pre-Test Fasting</span></button>
+          <button type="button" class="rail-item" data-prompt="नमस्ते, डॉक्टर कब उपलब्ध हैं?"><span>• हिन्दी में पूछें</span></button>
+          <button type="button" class="rail-item emergency-item" data-prompt="Emergency ambulance help"><span>• Emergency (108)</span></button>
+        </div>
+      </div>
+
+      <div class="rail-footer">
+        <div id="authGuestBox">
+          <button type="button" class="btn btn-secondary btn-block" id="openAuthBtn">Sign in / Register</button>
+        </div>
+        <div id="authUserBox" class="user-card" style="display:none">
+          <div class="user-info">
+            <strong id="userName">—</strong>
+            <span id="userRole" class="role-badge">customer</span>
+          </div>
+          <div class="user-actions">
+            <button type="button" class="mini-link" id="openProfileBtn">Profile</button>
+            <button type="button" class="mini-link danger-text" id="logoutBtn">Sign out</button>
+          </div>
+        </div>
+        <div class="session-row">
+          <span class="live-inline"><span class="dot dot-ok" id="railDot"></span><span id="railStatusText">Connected</span></span>
+          <code id="sessionShort">—</code>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER MULTI-VIEW AREA -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-only mobile-only" id="menuToggle" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="thread-title">
+            <div class="title-row">
+              <h1 id="viewTitle">Live Support Session</h1>
+              <span class="status-pill ok" id="liveBadge"><span class="dot dot-ok"></span>Live</span>
+              <span class="status-pill" id="llmBadge" title="Active AI engine">LOCAL</span>
+            </div>
+            <p class="subtitle" id="headerStatus">Hospital AI ready · avg latency <span id="headerLatency">—</span></p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-voice" id="openVoiceBtn" title="Open hands-free Voice Assistant" aria-label="Open Voice Assistant">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+            <span class="hide-sm">Voice Assist</span>
+          </button>
+          <select id="langSelect" class="compact-select" title="Response language" aria-label="Language">
+            <option value="auto">Auto (EN/HI)</option>
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+          <button type="button" class="icon-only" id="autoSpeakBtn" title="Toggle auto text-to-speech" aria-label="Toggle text-to-speech">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <button type="button" class="icon-only notif-btn" id="notifBtn" title="Notifications" aria-label="Notifications" style="display:none">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="notif-dot" id="notifBadge" style="display:none">0</span>
+          </button>
+          <button type="button" class="btn btn-ghost hide-sm" id="pdfBtn" title="Download PDF transcript">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            PDF
+          </button>
+          <button type="button" class="btn btn-ghost hide-sm" id="ticketBtn">Ticket</button>
+          <button type="button" class="icon-only" id="themeToggle" title="Toggle light/dark mode" aria-label="Toggle theme">
+            <svg class="sun-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button type="button" class="icon-only" id="inspectorToggle" title="Toggle inspector" aria-label="Toggle inspector">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: LIVE CHAT -->
+      <div class="view active" id="viewChat">
+        <div class="handoff-banner" id="handoffBanner" style="display:none">
+          <span class="dot dot-ok"></span>
+          <span id="handoffText">Connected to live human support queue — waiting for an agent…</span>
+        </div>
+
+        <section class="chat-scroll" id="chatScroll" aria-live="polite">
+          <div class="chat-container" id="chatContainer">
+            <section class="hero-banner" id="heroBanner">
+              <img src="/helpvani-banner.svg" alt="" class="hero-banner-bg" aria-hidden="true" />
+              <div class="hero-banner-content">
+                <img src="/helpvani-avatar.svg" alt="Helpvani Hospital AI Avatar" class="hero-avatar" />
+                <div class="hero-text">
+                  <div class="hero-badge"><span class="dot dot-ok"></span>24×7 Hospital &amp; Clinic AI</div>
+                  <h2>Helpvani Patient Helpdesk</h2>
+                  <p>Check doctor availability, lab reports (<code>APT-*</code>), insurance/TPA &amp; pre-test instructions — in English &amp; हिन्दी by voice.</p>
+                </div>
+                <button type="button" class="btn hero-cta" id="heroVoiceBtn">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+                  Voice Helpdesk
+                </button>
+              </div>
+            </section>
+
+            <div class="day-divider"><span>Today · Hospital AI + RAG Support</span></div>
+            <article class="msg bot">
+              <img src="/helpvani-avatar.svg" alt="Helpvani" class="msg-avatar bot-avatar-img" />
+              <div class="msg-body">
+                <div class="msg-meta">
+                  <strong>Helpvani</strong>
+                  <span class="role-tag">AI</span>
+                  <time>Just now</time>
+                </div>
+                <div class="msg-surface">
+                  <p>Welcome to <strong>Helpvani Multispeciality Hospital Helpdesk</strong>. Ask in <strong>English</strong>, <strong>हिन्दी</strong>, or <strong>Hinglish</strong> — or tap Voice.</p>
+                  <p>Track appointments &amp; lab reports (<code>APT-1001</code> to <code>APT-1005</code>), check doctor OPD timings, insurance/TPA partners, fasting prep, or request a doctor callback.</p>
+                </div>
+              </div>
+            </article>
+
+            <div class="starter-grid" id="welcomeSuggestions">
+              <button type="button" class="starter-card" data-prompt="Which doctors are available?">
+                <strong>Doctor Availability</strong><span>Live OPD timings &amp; rooms</span>
+              </button>
+              <button type="button" class="starter-card" data-prompt="APT-1003">
+                <strong>Track Lab Report APT-1003</strong><span>5-stage live diagnostics status</span>
+              </button>
+              <button type="button" class="starter-card" data-prompt="Does Star Health cashless insurance work?">
+                <strong>Insurance &amp; TPA</strong><span>Cashless partners &amp; documents</span>
+              </button>
+              <button type="button" class="starter-card" data-prompt="लैब टेस्ट से पहले क्या खा सकते हैं?">
+                <strong>हिन्दी: फास्टिंग नियम</strong><span>ब्लड टेस्ट की तैयारी जानें</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div class="suggestions-bar" id="quickReplies"></div>
+
+        <footer class="composer">
+          <form id="chatForm" class="composer-box">
+            <textarea id="messageInput" rows="1" maxlength="2000"
+                      placeholder="Type in English/Hindi, enter ORD-482913, or click the mic…"
+                      aria-label="Message"></textarea>
+            <div class="composer-controls">
+              <div class="composer-left-tools">
+                <button type="button" class="mic-btn" id="micBtn" title="Speech-to-text voice input" aria-label="Voice input">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+                  <span id="micLabel">Voice</span>
+                </button>
+                <span class="composer-hint" id="charHint">Enter to send · Shift+Enter newline</span>
+              </div>
+              <button type="submit" id="sendBtn" class="btn btn-primary" aria-label="Send message">
+                Send
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              </button>
+            </div>
+          </form>
+        </footer>
+      </div>
+
+      <!-- VIEW 2: KNOWLEDGE BASE & SEMANTIC SEARCH -->
+      <div class="view" id="viewKb">
+        <div class="page-scroll">
+          <div class="page-inner">
+            <div class="page-head">
+              <div>
+                <h2>Knowledge Base & Semantic Search (RAG)</h2>
+                <p>Search FAQs and uploaded PDF, DOCX, or TXT documents using TF-IDF cosine semantic similarity.</p>
+              </div>
+            </div>
+
+            <section class="card-block">
+              <h3>Semantic Search</h3>
+              <form id="kbSearchForm" class="search-row">
+                <input id="kbSearchInput" type="text" placeholder="Ask a natural-language question to search documents & FAQs…" required />
+                <button type="submit" class="btn btn-primary">Search</button>
+              </form>
+              <div id="kbSearchResults" class="kb-results"></div>
+            </section>
+
+            <section class="card-block role-staff" id="kbUploadSection" style="display:none">
+              <div class="card-block-head">
+                <h3>Uploaded Documents</h3>
+                <label class="btn btn-primary btn-sm upload-label">
+                  Upload PDF / DOCX / TXT
+                  <input type="file" id="kbFileInput" accept=".pdf,.docx,.txt" hidden />
+                </label>
+              </div>
+              <p class="muted-note" id="kbUploadStatus">Documents are validated, renamed with UUIDs, stored outside static files, chunked, and indexed automatically.</p>
+              <div id="kbDocsList" class="data-table-wrap"></div>
+            </section>
+
+            <section class="card-block">
+              <div class="card-block-head">
+                <h3>FAQs (English & Hindi)</h3>
+                <button type="button" class="btn btn-secondary btn-sm role-staff" id="openFaqBtn" style="display:none">+ Add / Edit FAQ</button>
+              </div>
+              <div id="faqList" class="faq-grid"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: AGENT QUEUE -->
+      <div class="view" id="viewAgent">
+        <div class="page-scroll">
+          <div class="page-inner">
+            <div class="page-head">
+              <div>
+                <h2>Agent Support Dashboard</h2>
+                <p>Manage live escalated chats, assign tickets, and track agent availability.</p>
+              </div>
+              <div class="agent-avail-bar">
+                <label>Status
+                  <select id="agentAvailSelect" class="compact-select">
+                    <option value="online">Online</option>
+                    <option value="busy">Busy</option>
+                    <option value="offline">Offline</option>
+                  </select>
+                </label>
+                <button type="button" class="btn btn-secondary btn-sm" id="refreshAgentBtn">Refresh</button>
+              </div>
+            </div>
+
+            <div class="agent-split">
+              <section class="card-block">
+                <h3>Conversation Queue</h3>
+                <div id="agentQueueList" class="queue-list"></div>
+              </section>
+              <section class="card-block">
+                <div class="card-block-head">
+                  <h3 id="agentThreadTitle">Select a conversation</h3>
+                  <div class="inline-actions" id="agentThreadActions" style="display:none">
+                    <button type="button" class="btn btn-secondary btn-sm" id="handbackBtn">Return to AI</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="resolveConvBtn">Mark Resolved</button>
+                  </div>
+                </div>
+                <div id="agentThreadMsgs" class="agent-thread-msgs">
+                  <p class="empty-state">Choose a conversation from the queue to monitor or reply live.</p>
+                </div>
+                <form id="agentReplyForm" class="search-row" style="display:none">
+                  <input id="agentReplyInput" type="text" placeholder="Reply live as support agent…" required />
+                  <button type="submit" class="btn btn-primary">Send Reply</button>
+                </form>
+              </section>
+            </div>
+
+            <section class="card-block">
+              <div class="card-block-head">
+                <h3>Appointments &amp; Lab Reports (Live DB)</h3>
+                <div class="filter-bar">
+                  <input id="adminAptSearch" type="text" placeholder="Search APT-… / patient / doctor…" class="compact-input" />
+                  <button type="button" class="btn btn-primary btn-sm" id="openAptModalBtn">+ Book Appointment</button>
+                </div>
+              </div>
+              <p class="muted-note">Updates sync live with patient chat &amp; Voice Assist. Missing IDs return "not found" honestly.</p>
+              <div id="agentAptsTable" class="data-table-wrap"></div>
+            </section>
+
+            <section class="card-block">
+              <div class="card-block-head">
+                <h3>Doctors Availability Directory</h3>
+              </div>
+              <div id="agentDoctorsTable" class="data-table-wrap"></div>
+            </section>
+
+            <section class="card-block">
+              <div class="card-block-head">
+                <h3>Real Order Management (Legacy Demo)</h3>
+                <div class="filter-bar">
+                  <input id="adminOrderSearch" type="text" placeholder="Search ORD-… / item / email…" class="compact-input" />
+                  <button type="button" class="btn btn-primary btn-sm" id="openOrderModalBtn">+ Add Order</button>
+                </div>
+              </div>
+              <p class="muted-note">Changes here update Helpvani Chat &amp; Voice Assist instantly. Non-existent IDs return "Order not found".</p>
+              <div id="agentOrdersTable" class="data-table-wrap"></div>
+            </section>
+
+            <section class="card-block">
+              <div class="card-block-head">
+                <h3>Ticket Management</h3>
+                <div class="filter-bar">
+                  <input id="adminTicketSearch" type="text" placeholder="Search ticket / email…" class="compact-input" />
+                  <select id="adminTicketStatus" class="compact-select">
+                    <option value="">All Status</option>
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                  </select>
+                  <select id="adminTicketPriority" class="compact-select">
+                    <option value="">All Priority</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+                </div>
+              </div>
+              <div id="agentTicketsTable" class="data-table-wrap"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 4: ADMIN ANALYTICS DASHBOARD -->
+      <div class="view" id="viewAdmin">
+        <div class="page-scroll">
+          <div class="page-inner">
+            <div class="page-head">
+              <div>
+                <h2>Admin Analytics Dashboard</h2>
+                <p>Real-time KPIs, interactive charts, customer satisfaction, and user/agent management.</p>
+              </div>
+              <div class="segmented" id="rangeTabs">
+                <button type="button" data-range="day">Daily</button>
+                <button type="button" data-range="week" class="active">Weekly</button>
+                <button type="button" data-range="month">Monthly</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card"><span>Customers</span><strong id="kpiCustomers">0</strong></div>
+              <div class="kpi-card"><span>Conversations</span><strong id="kpiConvs">0</strong></div>
+              <div class="kpi-card"><span>Resolved</span><strong id="kpiResolved" class="ok-text">0</strong></div>
+              <div class="kpi-card"><span>Unresolved</span><strong id="kpiUnresolved" class="warn-text">0</strong></div>
+              <div class="kpi-card"><span>Avg Response</span><strong id="kpiResp">0 ms</strong></div>
+              <div class="kpi-card"><span>CSAT Score</span><strong id="kpiCsat">100%</strong></div>
+            </div>
+
+            <div class="charts-grid">
+              <section class="card-block">
+                <h3>Conversation Activity Trend</h3>
+                <div id="chartTrend" class="chart-box"></div>
+              </section>
+              <section class="card-block">
+                <h3>Sentiment Breakdown</h3>
+                <div id="chartSentiment" class="chart-box"></div>
+              </section>
+            </div>
+
+            <div class="charts-grid">
+              <section class="card-block">
+                <h3>Top Intents</h3>
+                <div id="chartIntents" class="chart-box"></div>
+              </section>
+              <section class="card-block">
+                <h3>Agent Performance</h3>
+                <div id="adminAgentsPerf" class="data-table-wrap"></div>
+              </section>
+            </div>
+
+            <section class="card-block role-admin-only" id="userMgmtSection" style="display:none">
+              <div class="card-block-head">
+                <h3>Manage Users & Agents</h3>
+                <button type="button" class="btn btn-primary btn-sm" id="openAddUserBtn">+ Add Agent / User</button>
+              </div>
+              <div id="adminUsersTable" class="data-table-wrap"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT LIVE INSPECTOR -->
+    <aside class="inspector" id="rightInspector" aria-label="Live telemetry and actions">
+      <div class="inspector-header">
+        <span>Live Inspector</span>
+        <button type="button" class="icon-only inspector-close" id="inspectorClose" aria-label="Close">×</button>
+      </div>
+      <div class="inspector-scroll">
+        <section class="panel-card">
+          <div class="panel-head">
+            <h2>System Health</h2>
+            <span class="status-pill ok" id="healthPill">Operational</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><span class="metric-label">Latency</span><strong class="metric-value" id="metricLatency">—</strong></div>
+            <div class="metric"><span class="metric-label">Uptime</span><strong class="metric-value mono" id="metricUptime">00:00</strong></div>
+          </div>
+          <div class="sparkline-wrap"><svg viewBox="0 0 240 42" preserveAspectRatio="none"><path id="sparkArea" d="" class="spark-area"/><path id="sparkLine" d="" class="spark-line"/></svg></div>
+          <div class="panel-foot"><span>Docs: <strong id="kbDocCount">0</strong> · FAQs: <strong id="faqCount">0</strong></span><span class="mono" id="lastPing">—</span></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-head">
+            <h2>AI Ensemble</h2>
+            <span class="status-pill ok" id="ensembleBadge">2/3 Ready</span>
+          </div>
+          <div id="ensembleModels" class="model-list">
+            <div class="model-row"><span>Rule &amp; Fuzzy NLP</span><span class="status-pill ok">Ready</span></div>
+            <div class="model-row"><span>ML LogisticReg</span><span class="status-pill ok">Ready</span></div>
+            <div class="model-row"><span>MiniLM-L6-v2</span><span class="status-pill warn">Warming</span></div>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-head">
+            <h2>Session Analytics</h2>
+            <span class="sentiment-badge neutral" id="insightMood">Neutral</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric"><span class="metric-label">Messages</span><strong class="metric-value" id="insightCount">0</strong></div>
+            <div class="metric"><span class="metric-label">Last Intent</span><strong class="metric-value truncate" id="insightIntent">—</strong></div>
+          </div>
+          <div class="progress-block">
+            <div class="progress-label"><span>Avg. confidence</span><strong class="mono" id="insightConf">—</strong></div>
+            <div class="progress-track"><div class="progress-fill" id="insightConfBar" style="width:0%"></div></div>
+          </div>
+          <div class="btn-grid-2">
+            <button type="button" class="btn btn-secondary btn-sm" id="summarizeBtn">Summarize</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="feedbackBtn">Feedback</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="handoffBtn">Live Agent</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="inspectorPdfBtn">Save PDF</button>
+          </div>
+          <div id="summaryBox" class="summary-box" style="display:none"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-head">
+            <h2>Support Tickets</h2>
+            <span class="count-badge" id="ticketCount">0</span>
+          </div>
+          <form id="lookupForm" class="inline-lookup">
+            <input id="lookupInput" type="text" placeholder="Find TKT-YYYYMMDD-NNNN" aria-label="Ticket ID" />
+            <button type="submit" class="btn btn-secondary btn-sm">Find</button>
+          </form>
+          <div id="lookupResult"></div>
+          <div class="ticket-list" id="ticketList"><p class="empty-state">No tickets yet.</p></div>
+          <button type="button" class="btn btn-secondary btn-block" id="inspectorNewTicket">Create ticket</button>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay" id="authModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>Account Access</h3><p>Sign in for saved history, ratings, agent & admin tools.</p></div>
+        <button type="button" class="icon-only" data-close="authModal">×</button>
+      </div>
+      <div class="segmented modal-tabs">
+        <button type="button" class="active" data-authtab="login">Sign in</button>
+        <button type="button" data-authtab="register">Register</button>
+      </div>
+      <form id="loginForm" class="ticket-form">
+        <label>Email<input name="email" type="email" required placeholder="you@example.com" /></label>
+        <label>Password<input name="password" type="password" required placeholder="••••••" /></label>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        <div class="demo-creds">
+          <span>Quick fill:</span>
+          <button type="button" data-demo="admin@smartassist.local|Admin@12345">Admin</button>
+          <button type="button" data-demo="agent@smartassist.local|Agent@12345">Agent</button>
+          <button type="button" data-demo="demo@smartassist.local|Demo@12345">Customer</button>
+        </div>
+        <p class="form-status" id="loginStatus"></p>
+      </form>
+      <form id="registerForm" class="ticket-form" style="display:none">
+        <label>Full name<input name="name" required placeholder="Aarav Sharma" /></label>
+        <label>Email<input name="email" type="email" required placeholder="you@example.com" /></label>
+        <div class="form-row">
+          <label>Phone<input name="phone" placeholder="+91 98xxxxxx" /></label>
+          <label>Language<select name="language"><option value="auto">Auto</option><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+        </div>
+        <label>Password (6+ chars)<input name="password" type="password" minlength="6" required /></label>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        <p class="form-status" id="registerStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROFILE MODAL -->
+  <div class="modal-overlay" id="profileModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>Profile Settings</h3><p>Manage your account details and preferred language.</p></div>
+        <button type="button" class="icon-only" data-close="profileModal">×</button>
+      </div>
+      <form id="profileForm" class="ticket-form">
+        <label>Full name<input name="name" required /></label>
+        <div class="form-row">
+          <label>Phone<input name="phone" /></label>
+          <label>Language<select name="language"><option value="auto">Auto</option><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+        </div>
+        <label>New password (leave blank to keep)<input name="new_password" type="password" minlength="6" /></label>
+        <button type="submit" class="btn btn-primary btn-block">Save changes</button>
+        <p class="form-status" id="profileStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- TICKET MODAL -->
+  <div class="modal-overlay" id="ticketModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>Create Support Ticket</h3><p>Unique ticket ID generated with automatic notifications.</p></div>
+        <button type="button" class="icon-only" data-close="ticketModal">×</button>
+      </div>
+      <form id="ticketForm" class="ticket-form">
+        <div class="form-row">
+          <label>Full name<input name="name" required placeholder="Aarav Sharma" /></label>
+          <label>Email<input name="email" type="email" required placeholder="you@example.com" /></label>
+        </div>
+        <div class="form-row">
+          <label>Subject<input name="subject" required placeholder="Short summary" /></label>
+          <label>Priority<select name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+        </div>
+        <label>Description<textarea name="description" rows="4" required placeholder="Include order ID or issue details…"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="ticketModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit ticket</button>
+        </div>
+        <p class="form-status" id="ticketStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- TICKET DETAIL & HISTORY MODAL -->
+  <div class="modal-overlay" id="ticketDetailModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3 id="tdTitle">Ticket</h3><p id="tdSub"></p></div>
+        <button type="button" class="icon-only" data-close="ticketDetailModal">×</button>
+      </div>
+      <div id="tdBody"></div>
+    </div>
+  </div>
+
+  <!-- FEEDBACK MODAL -->
+  <div class="modal-overlay" id="feedbackModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>Submit Feedback</h3><p>Help us improve Helpvani responses.</p></div>
+        <button type="button" class="icon-only" data-close="feedbackModal">×</button>
+      </div>
+      <form id="feedbackForm" class="ticket-form">
+        <div class="star-row" id="starRow">
+          <button type="button" data-star="1">★</button>
+          <button type="button" data-star="2">★</button>
+          <button type="button" data-star="3">★</button>
+          <button type="button" data-star="4">★</button>
+          <button type="button" data-star="5" class="lit">★</button>
+        </div>
+        <label>Comment<textarea name="comment" rows="3" placeholder="Tell us what went well or what to improve…"></textarea></label>
+        <button type="submit" class="btn btn-primary btn-block">Submit feedback</button>
+        <p class="form-status" id="feedbackStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS MODAL -->
+  <div class="modal-overlay" id="notifModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>Notifications</h3><p>Ticket status & handoff updates (with optional SMTP email).</p></div>
+        <button type="button" class="icon-only" data-close="notifModal">×</button>
+      </div>
+      <div id="notifList" class="notif-list"></div>
+    </div>
+  </div>
+
+  <!-- ADD/EDIT FAQ MODAL -->
+  <div class="modal-overlay" id="faqModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>Add / Update FAQ</h3><p>Saved directly to SQLite and immediately active for NLP matching.</p></div>
+        <button type="button" class="icon-only" data-close="faqModal">×</button>
+      </div>
+      <form id="faqForm" class="ticket-form">
+        <div class="form-row">
+          <label>Intent key<input name="intent" required placeholder="e.g. bulk_order" /></label>
+          <label>Category<input name="category" required value="General" /></label>
+        </div>
+        <label>Keywords (comma separated)<input name="keywords" required placeholder="bulk order,wholesale,corporate order" /></label>
+        <label>English answer<textarea name="answer_en" rows="3" required></textarea></label>
+        <label>Hindi answer (optional)<textarea name="answer_hi" rows="3"></textarea></label>
+        <button type="submit" class="btn btn-primary btn-block">Save FAQ</button>
+        <p class="form-status" id="faqStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD USER MODAL -->
+  <div class="modal-overlay" id="addUserModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>Add User / Agent</h3><p>Create staff or customer accounts with hashed passwords.</p></div>
+        <button type="button" class="icon-only" data-close="addUserModal">×</button>
+      </div>
+      <form id="addUserForm" class="ticket-form">
+        <label>Full name<input name="name" required /></label>
+        <label>Email<input name="email" type="email" required /></label>
+        <div class="form-row">
+          <label>Role<select name="role"><option value="agent">Support Agent</option><option value="admin">Admin</option><option value="customer">Customer</option></select></label>
+          <label>Password<input name="password" type="password" minlength="6" required /></label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        <p class="form-status" id="addUserStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- HANDS-FREE VOICE ASSISTANT MODAL -->
+  <div class="modal-overlay voice-overlay" id="voiceModal" aria-hidden="true">
+    <div class="voice-panel" role="dialog" aria-modal="true" aria-labelledby="voiceTitle">
+      <div class="voice-head">
+        <div>
+          <h3 id="voiceTitle">Helpvani Voice Assistant</h3>
+          <p id="voiceSubtitle">Hands-free English, हिन्दी &amp; Hinglish voice support</p>
+        </div>
+        <button type="button" class="icon-only" id="closeVoiceBtn" aria-label="Close voice assistant">×</button>
+      </div>
+
+      <div class="voice-stage">
+        <button type="button" class="voice-orb" id="voiceOrb" data-state="idle" aria-label="Tap to start or interrupt voice assistant">
+          <span class="orb-ring r1"></span>
+          <span class="orb-ring r2"></span>
+          <span class="orb-core orb-img-core">
+            <img src="/helpvani-avatar.svg" alt="Helpvani" class="orb-avatar" />
+          </span>
+        </button>
+
+        <div class="voice-state-label" id="voiceStateLabel">Tap the orb or Start to speak</div>
+
+        <canvas id="voiceWave" width="360" height="56" aria-hidden="true"></canvas>
+      </div>
+
+      <div class="voice-captions">
+        <div class="caption-card user-cap">
+          <small>You said</small>
+          <p id="voiceUserText">Waiting for speech…</p>
+        </div>
+        <div class="caption-card bot-cap">
+          <div class="caption-head">
+            <small>Helpvani</small>
+            <button type="button" class="mini-link" id="voiceReplayBtn" style="display:none">Replay</button>
+          </div>
+          <p id="voiceBotText">Ask anything — e.g. "Track ORD-482913", "रिफंड पॉलिसी क्या है?", "create ticket", or "dark mode".</p>
+        </div>
+      </div>
+
+      <div class="voice-controls">
+        <button type="button" class="btn btn-primary" id="voiceToggleBtn">Start Listening</button>
+        <button type="button" class="btn btn-secondary" id="voiceInterruptBtn" disabled>Stop / Interrupt</button>
+        <button type="button" class="btn btn-ghost" id="voiceMuteBtn" aria-pressed="false">Mute</button>
+      </div>
+
+      <div class="voice-settings">
+        <label>Language
+          <select id="voiceLangSelect" class="compact-select">
+            <option value="auto">Auto (EN / HI)</option>
+            <option value="en-IN">English (India)</option>
+            <option value="hi-IN">हिन्दी (Hindi)</option>
+          </select>
+        </label>
+        <label>Voice
+          <select id="voiceSelect" class="compact-select"><option value="">Auto best voice</option></select>
+        </label>
+        <label>
+          <span class="range-label"><span>Speed</span><strong id="voiceRateVal">1.0×</strong></span>
+          <input type="range" id="voiceRate" min="0.8" max="1.4" step="0.1" value="1.0" />
+        </label>
+        <label class="voice-check">
+          <input type="checkbox" id="voiceHandsFree" checked />
+          Hands-free loop
+        </label>
+      </div>
+
+      <form id="voiceFallbackForm" class="voice-fallback">
+        <input id="voiceFallbackInput" type="text" placeholder="Or type here &amp; Helpvani will speak the answer…" autocomplete="off" />
+        <button type="submit" class="btn btn-secondary btn-sm">Ask</button>
+      </form>
+      <p class="voice-hint" id="voiceError"></p>
+    </div>
+  </div>
+
+  <!-- ADD ORDER MODAL -->
+  <div class="modal-overlay" id="orderModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>Create Real Order</h3><p>Saved directly to SQLite — instantly trackable in Helpvani Chat &amp; Voice.</p></div>
+        <button type="button" class="icon-only" data-close="orderModal">×</button>
+      </div>
+      <form id="orderForm" class="ticket-form">
+        <div class="form-row">
+          <label>Order ID (optional)<input name="order_id" placeholder="Auto e.g. ORD-554321" /></label>
+          <label>Stage<select name="stage_index">
+            <option value="0">0 · Order confirmed</option>
+            <option value="1">1 · Packed</option>
+            <option value="2">2 · In transit</option>
+            <option value="3">3 · Out for delivery</option>
+            <option value="4">4 · Delivered</option>
+          </select></label>
+        </div>
+        <div class="form-row">
+          <label>Customer name<input name="customer_name" required placeholder="Aarav Sharma" /></label>
+          <label>Customer email<input name="customer_email" type="email" placeholder="customer@example.com" /></label>
+        </div>
+        <div class="form-row">
+          <label>Items summary<input name="items_summary" required placeholder="Wireless Earbuds (Black)" /></label>
+          <label>Amount (₹)<input name="total_amount" type="number" min="0" step="1" value="1999" /></label>
+        </div>
+        <div class="form-row">
+          <label>Location<input name="location" placeholder="Mumbai Hub" /></label>
+          <label>ETA<input name="eta" placeholder="2–3 business days" /></label>
+        </div>
+        <label>Carrier<input name="carrier" value="SmartShip Express" /></label>
+        <button type="submit" class="btn btn-primary btn-block">Save Order</button>
+        <p class="form-status" id="orderStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOOK APPOINTMENT / LAB REPORT MODAL -->
+  <div class="modal-overlay" id="aptModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div><h3>Book Appointment / Lab Report</h3><p>Creates a real record in SQLite with instant <code>APT-*</code> tracking.</p></div>
+        <button type="button" class="icon-only" data-close="aptModal">×</button>
+      </div>
+      <form id="aptForm" class="ticket-form">
+        <div class="form-row">
+          <label>Appointment ID (optional)<input name="apt_id" placeholder="Auto e.g. APT-1099" /></label>
+          <label>Stage<select name="stage_index">
+            <option value="0">0 · Booked</option>
+            <option value="1">1 · Confirmed</option>
+            <option value="2">2 · Sample Collected</option>
+            <option value="3">3 · Testing</option>
+            <option value="4">4 · Report Ready</option>
+          </select></label>
+        </div>
+        <div class="form-row">
+          <label>Patient name<input name="patient_name" required placeholder="Aarav Sharma" /></label>
+          <label>Patient email<input name="patient_email" type="email" placeholder="patient@example.com" /></label>
+        </div>
+        <div class="form-row">
+          <label>Doctor<input name="doctor_name" required value="Dr. Vivek Rao" /></label>
+          <label>Department<input name="department" required value="General Medicine" /></label>
+        </div>
+        <label>Lab Test / Reason for Visit<input name="test_or_reason" required placeholder="Complete Blood Count (CBC)" /></label>
+        <div class="form-row">
+          <label>Room / Lab<input name="room_or_lab" value="OPD Desk 1" /></label>
+          <label>Slot Time<input name="slot_time" value="Tomorrow · 10:30 AM" /></label>
+        </div>
+        <label>Lab / Desk Note<input name="report_note" placeholder="Optional fasting or preparation note…" /></label>
+        <button type="submit" class="btn btn-primary btn-block">Create Appointment</button>
+        <p class="form-status" id="aptStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js?v=16"></script>
+</body>
+</html>
